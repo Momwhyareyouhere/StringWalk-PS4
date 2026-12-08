@@ -34,6 +34,7 @@ class VideoManager(QWidget):
 
         # Video item
         self.video_item = QGraphicsVideoItem()
+        self.video_item.setAspectRatioMode(Qt.AspectRatioMode.KeepAspectRatioByExpanding)
         self.scene.addItem(self.video_item)
 
         # Media player

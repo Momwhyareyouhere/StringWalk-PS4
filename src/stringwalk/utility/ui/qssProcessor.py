@@ -1,5 +1,4 @@
 from pathlib import Path
-from PyQt6.QtWidgets import QApplication
 
 
 def applyGlobalStyles(app, folder_name="styles"):
@@ -15,5 +14,10 @@ def applyGlobalStyles(app, folder_name="styles"):
         for qss_file in sorted(base_path.glob("*.qss")):
             with open(qss_file, "r", encoding="utf-8") as f:
                 combined_qss += f.read() + "\n"
+
+    # QSS resolves url() paths against the working directory, so make asset paths absolute.
+    # In .qss files, write e.g. url("@ASSETS@/icons/sound.svg").
+    assets_dir = (Path(__file__).parent.parent.parent / "assets").resolve().as_posix()
+    combined_qss = combined_qss.replace("@ASSETS@", assets_dir)
 
     app.setStyleSheet(combined_qss)

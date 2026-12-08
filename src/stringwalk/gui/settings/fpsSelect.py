@@ -1,12 +1,10 @@
 from PyQt6.QtWidgets import QComboBox, QPushButton
-from PyQt6.QtCore import Qt, QTimer
+from PyQt6.QtCore import Qt
 import asyncio
-from ...utility.ui.asyncWidget import AsyncWidget
 from ..backgroundWidget import BackgroundWidget
 from ...utility.ui.menuHandler import makeMenuLayout, addMenuWidget, finalizeMenuLayout
 from ...utility.configHandler import readConfigItem, writeConfigItem
 from ...utility.data.textHandler import getText
-#from ...utility.ui.resolutionHandler import getFps
 from ...utility.data.projectNameHandler import getProjectNameLower
 
 
@@ -18,6 +16,11 @@ def createfpsSelect(navigate, parent=None, background=None) -> BackgroundWidget:
             self.parent_window = parent
             self.background = background
             self.valid_fps = True
+            self.framerates = []
+            self.current_fps = "60"
+            self.display_map = {}
+            self.reverse_map = {}
+            self.fps_dropdown = None
 
             # Layout
             outer, inner = makeMenuLayout()
@@ -46,10 +49,7 @@ def createfpsSelect(navigate, parent=None, background=None) -> BackgroundWidget:
             # Convert framerates to strings if needed
             self.framerates = []
             for r in fps:
-                if isinstance(r, (list, tuple)):
-                    self.framerates.append()
-                else:
-                    self.framerates.append(str(r))
+                self.framerates.append(str(r))
 
             # Save current framerate
             self.current_fps = str(current_fps) if current_fps else self.framerates[0]
@@ -67,13 +67,13 @@ def createfpsSelect(navigate, parent=None, background=None) -> BackgroundWidget:
                 back_text = "Back"
 
             # Preserve previous selection if dropdown exists
-            if hasattr(self, "fps_dropdown") and self.fps_dropdown is not None:
+            if self.fps_dropdown is not None:
                 selected_internal = self.reverse_map.get(
                     self.fps_dropdown.currentText(),
                     self.fps_dropdown.currentText()
                 )
             else:
-                selected_internal = getattr(self, "current_fps", "60")
+                selected_internal = self.current_fps
 
             # Clear layout
             for i in reversed(range(self.layout_ref.count())):
@@ -81,14 +81,6 @@ def createfpsSelect(navigate, parent=None, background=None) -> BackgroundWidget:
                 widget = item.widget()
                 if widget:
                     widget.setParent(None)
-
-            # Convert list/tuple framerates to strings if needed
-            fps_strings = []
-            for r in self.framerates:
-                if isinstance(r, (list, tuple)):
-                    fps_strings.append(f"{r[0]}x{r[1]}")
-                else:
-                    fps_strings.append(str(r))
 
             # Build internal/display maps
             self.display_map = {r: r for r in self.framerates}
@@ -114,6 +106,7 @@ def createfpsSelect(navigate, parent=None, background=None) -> BackgroundWidget:
 
             # Back button
             back_btn = QPushButton(back_text)
+            self.back_button = back_btn
             back_btn.clicked.connect(
                 lambda: self.navigate(
                     __import__(
@@ -130,12 +123,9 @@ def createfpsSelect(navigate, parent=None, background=None) -> BackgroundWidget:
             finalizeMenuLayout(self)
 
         def _validate_fps(self, text):
-            # Only validate numeric FPS values
-            if "x" not in text.lower():
-                self._set_invalid()
-                return
+            # Only accept whole-number FPS values
             try:
-                fps = int(text.lower())
+                fps = int(text.strip())
             except ValueError:
                 self._set_invalid()
                 return
@@ -155,27 +145,21 @@ def createfpsSelect(navigate, parent=None, background=None) -> BackgroundWidget:
             line.setStyleSheet("color: white;")
 
         async def setFpsAndReload(self, display_value):
+            self._validate_fps(display_value)
             if not self.valid_fps:
                 print("FPS invalid — not applying")
                 return
 
             # Convert display - internal key
             fps = self.reverse_map.get(display_value, display_value)
-            await writeConfigItem("current_fps", fps)
-
-            window = self.nativeParentWidget()
-            if not window:
-                return
 
             try:
-                fps = int(fps)
-                window.showNormal()
-
-                async def apply_fps():
-                    await writeConfigItem("current_fps", fps)
-
-                QTimer.singleShot(0, lambda: asyncio.create_task(apply_fps()))
+                fps = int(str(fps).strip())
             except ValueError:
                 print(f"Invalid fps: {fps}")
+                return
+
+            # Stored as a string, matching the "framerates" list in config.json
+            await writeConfigItem("current_fps", str(fps))
 
     return fpsSelect(navigate, parent, background)

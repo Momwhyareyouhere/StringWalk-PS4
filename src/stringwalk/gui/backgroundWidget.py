@@ -1,4 +1,6 @@
 from PyQt6.QtWidgets import QWidget
+from PyQt6.QtCore import Qt
+from ..utility.ui.menuRefresh import register_menu
 from PyQt6.QtGui import QPainter, QPixmap
 import asyncio
 
@@ -8,6 +10,18 @@ class BackgroundWidget(QWidget):
         super().__init__(*args, **kwargs)
         self.background = background
         self._tasks = []
+        # Menus set this to their "Back" button; Escape / controller B presses it
+        self.back_button = None
+        # Menus with a _reload_texts() method are refreshed when the language changes
+        register_menu(self)
+
+    def keyPressEvent(self, event):
+        if (event.key() == Qt.Key.Key_Escape
+                and self.back_button is not None and self.back_button.isVisible()):
+            self.back_button.click()
+            event.accept()
+            return
+        super().keyPressEvent(event)
 
     def run_task(self, coro, callback) -> asyncio.Task:
         task = asyncio.create_task(coro)

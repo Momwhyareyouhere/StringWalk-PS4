@@ -2,7 +2,6 @@ from PyQt6.QtWidgets import QPushButton
 import asyncio
 import glob
 from pathlib import Path
-from ...utility.ui.asyncWidget import AsyncWidget
 from ..backgroundWidget import BackgroundWidget
 from ...utility.ui.menuHandler import makeMenuLayout, addMenuWidget, finalizeMenuLayout
 from ...utility.jsonParser import parseJson
@@ -68,6 +67,7 @@ def createlangSelect(navigate, parent=None, background=None) -> BackgroundWidget
 
             # Back button
             back_btn = QPushButton(back_text)
+            self.back_button = back_btn
             back_btn.clicked.connect(
                 lambda: self.navigate(
                     __import__(
@@ -87,7 +87,7 @@ def createlangSelect(navigate, parent=None, background=None) -> BackgroundWidget
             await setLanguage(lang_code)
 
             # Fetch updated back text and rebuild UI
-            self.text_task = self.run_task(getText("back"), self._build_layout)
+            self.run_task(getText("back"), self._build_layout)
 
             # Refresh all menus
             refresh_all_menus()

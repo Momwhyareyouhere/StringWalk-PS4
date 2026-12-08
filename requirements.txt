@@ -1,3 +1,5 @@
 pyqt6
 qasync
 nest_asyncio
+PySDL2
+pysdl2-dll

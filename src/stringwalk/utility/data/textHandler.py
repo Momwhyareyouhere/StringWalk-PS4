@@ -13,7 +13,7 @@ async def getText(keys) -> str | list[str]:
     if isinstance(keys, str):
         keys = [keys]
         single = True
-    
+
     # Get the current language in the config
     lang = await readConfigItem("lang")
     root = Path(__file__).parent.parent.parent

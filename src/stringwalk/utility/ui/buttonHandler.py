@@ -1,3 +1,4 @@
+from collections.abc import Callable
 from PyQt6.QtWidgets import QPushButton
 from ..audio.audioManager import audio
 
@@ -18,7 +19,7 @@ def reloadButton(button: QPushButton):
     button.style().unpolish(button)
     button.style().polish(button)
 
-def create_action(button: QPushButton, func) -> function:
+def create_action(button: QPushButton, func) -> Callable:
     """
     Wraps a function with SFX logic.
     Ensures SFX only plays when clicking the actual button area.

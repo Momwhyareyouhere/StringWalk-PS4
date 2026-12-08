@@ -1,6 +1,6 @@
-from PyQt6.QtCore import qInstallMessageHandler, QtMsgType
+from PyQt6.QtCore import qInstallMessageHandler
 
-def qtMessageHandler(mode, context, message):
+def qtMessageHandler(_mode, _context, message):
     if "ffmpeg" in message.lower():
         return
     if "vdpau" in message.lower():
@@ -9,7 +9,7 @@ def qtMessageHandler(mode, context, message):
         return
     if "qt.multimedia" in message.lower():
         return
-    
+
     # Otherwise print normally
     print(message)
 

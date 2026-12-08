@@ -20,5 +20,37 @@
     "fullscreen": "Volledig scherm",
     "maximized": "Gemaximaliseerd",
 
-    "latency": "Latentie"
+    "latency": "Latentie",
+
+    "quit_to_menu": "Naar hoofdmenu",
+    "username": "Jouw naam",
+
+    "start_multiplayer": "Multiplayer starten",
+    "sound": "Geluid",
+    "lobby_title": "Lobby",
+    "lobby_ip": "Host-IP, bijv.",
+    "create_lobby": "Lobby maken",
+    "join_lobby": "Lobby betreden",
+    "player_one": "Speler 1",
+    "player_two_waiting": "Wachten op andere spelers...",
+    "default_player_name": "Speler",
+    "lobby_players": "Spelers {count}/{max}:",
+    "lobby_tag_host": "host",
+    "lobby_tag_you": "jij",
+    "lobby_hint": "Voer je naam in en maak dan een lobby, of typ het IP-adres van de host en doe mee.",
+    "status_no_lobby": "Geen actieve lobby.",
+    "status_lobby_open": "Lobby open op {address}",
+    "status_connected": "Verbonden. Wachten tot de host het spel start...",
+    "status_game_running": "Spel is bezig.",
+    "status_player_left": "{name} heeft de lobby verlaten.",
+    "status_player_joined": "{name} doet mee. {count}/{max} spelers – druk op Starten!",
+    "status_host_closed": "De host heeft de lobby gesloten.",
+    "status_lobby_full": "De lobby is vol.",
+    "status_connecting": "Verbinden met {host}...",
+    "error_create_failed": "Kan geen lobby maken: {reason}",
+    "error_enter_ip": "Voer het IP-adres van de host in om mee te doen (poort {port}).",
+    "error_join_refused": "Kan niet meedoen met {host}: daar is geen lobby open.",
+    "error_join_timeout": "Kan niet meedoen met {host}: geen antwoord (controleer het IP-adres en de firewall).",
+    "error_join_failed": "Kan niet meedoen met {host}: {reason}",
+    "hotkey_press_key": "druk op een toets"
 }

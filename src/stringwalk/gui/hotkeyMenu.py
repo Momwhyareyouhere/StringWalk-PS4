@@ -1,7 +1,6 @@
 from PyQt6.QtWidgets import QPushButton
 from PyQt6.QtWidgets import QWidget
 from PyQt6.QtCore import Qt
-from ..utility.ui.asyncWidget import AsyncWidget
 from .backgroundWidget import BackgroundWidget
 from ..utility.ui.menuHandler import makeMenuLayout
 from ..utility.data.textHandler import getText
@@ -36,7 +35,7 @@ def createHotkeyMenu(nav, parent=None, bindings=None, background=None) -> QWidge
     class HotkeyMenu(BackgroundWidget):
         def __init__(self, navigate, parent=None, bindings=None, background=None):
             super().__init__(parent)
-            
+
             self.navigate = navigate
             self.parent_window = parent
             self.background = background
@@ -60,13 +59,27 @@ def createHotkeyMenu(nav, parent=None, bindings=None, background=None) -> QWidge
                 self.buttons[action] = btn
 
             self.back_btn = QPushButton("Back")
+            self.back_button = self.back_btn
             self.back_btn.clicked.connect(self.go_back)
             self.layout_ref.addWidget(self.back_btn)
 
-            self.run_task(getText("back"), self._back_text_loaded)
-            self.run_task(getText(list(self.action_labels.keys())), self._action_texts_loaded)
+            self.press_key_text = "press a key"
+            self._reload_texts()
 
             self.layout_ref.addStretch()
+
+        def _reload_texts(self):
+            self.run_task(getText("back"), self._back_text_loaded)
+            self.run_task(getText(list(self.action_labels.keys())), self._action_texts_loaded)
+            self.run_task(getText("hotkey_press_key"), self._press_key_text_loaded)
+
+        def _press_key_text_loaded(self, task):
+            try:
+                self.press_key_text = task.result()
+            except Exception:
+                return
+            for button in self.buttons.values():
+                button.press_key_text = self.press_key_text
 
         def _back_text_loaded(self, task):
             try:
@@ -112,6 +125,7 @@ def createHotkeyMenu(nav, parent=None, bindings=None, background=None) -> QWidge
             self.key = key
             self.on_change = on_change
             self.listening = False
+            self.press_key_text = "press a key"
 
             self.refresh()
 
@@ -125,13 +139,14 @@ def createHotkeyMenu(nav, parent=None, bindings=None, background=None) -> QWidge
             self.refresh()
 
         def start_capture(self):
-            self.setText(f"{self.action_label}: ... (press key)")
+            self.setText(f"{self.action_label}: ... ({self.press_key_text})")
             self.listening = True
             self.setFocus()
 
         def keyPressEvent(self, event):
             if not self.listening:
-                return super().keyPressEvent(event)
+                super().keyPressEvent(event)
+                return
 
             # convert Qt key → readable string
             key_name = _hotkey_name_from_event(event)

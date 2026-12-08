@@ -1,7 +1,6 @@
 from PyQt6.QtWidgets import QComboBox, QPushButton
 from PyQt6.QtCore import Qt, QTimer
 import asyncio
-from ...utility.ui.asyncWidget import AsyncWidget
 from ..backgroundWidget import BackgroundWidget
 from ...utility.ui.menuHandler import makeMenuLayout, addMenuWidget, finalizeMenuLayout
 from ...utility.configHandler import readConfigItem, writeConfigItem
@@ -18,6 +17,12 @@ def createresolutionSelect(navigate, parent=None, background=None) -> Background
             self.parent_window = parent
             self.background = background
             self.valid_resolution = True
+            self.resolutions = []
+            self.current_res = "800x600"
+            self.internal_items = []
+            self.display_map = {}
+            self.reverse_map = {}
+            self.res_dropdown = None
 
             # Layout
             outer, inner = makeMenuLayout()
@@ -67,13 +72,13 @@ def createresolutionSelect(navigate, parent=None, background=None) -> Background
                 back_text, fullscreen_disp, maximized_disp = "Back", "Fullscreen", "Maximized"
 
             # Preserve previous selection if dropdown exists
-            if hasattr(self, "res_dropdown") and self.res_dropdown is not None:
+            if self.res_dropdown is not None:
                 selected_internal = self.reverse_map.get(
                     self.res_dropdown.currentText(),
                     self.res_dropdown.currentText()
                 )
             else:
-                selected_internal = getattr(self, "current_res", "800x600")
+                selected_internal = self.current_res
 
             # Clear layout
             for i in reversed(range(self.layout_ref.count())):
@@ -119,6 +124,7 @@ def createresolutionSelect(navigate, parent=None, background=None) -> Background
 
             # Back button
             back_btn = QPushButton(back_text)
+            self.back_button = back_btn
             back_btn.clicked.connect(
                 lambda: self.navigate(
                     __import__(
@@ -163,12 +169,13 @@ def createresolutionSelect(navigate, parent=None, background=None) -> Background
             line.setStyleSheet("color: white;")
 
         async def setResolutionAndReload(self, display_value):
+            # Convert display - internal key
+            resolution = self.reverse_map.get(display_value, display_value)
+
+            self._validate_resolution(resolution)
             if not self.valid_resolution:
                 print("Resolution invalid — not applying")
                 return
-
-            # Convert display - internal key
-            resolution = self.reverse_map.get(display_value, display_value)
             await writeConfigItem("current_resolution", resolution)
 
             window = self.nativeParentWidget()

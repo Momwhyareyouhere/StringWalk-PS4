@@ -1,21 +1,21 @@
-from PyQt6.QtWidgets import QApplication, QMainWindow, QSizePolicy, QWidget, QVBoxLayout, QStackedLayout
+from PyQt6.QtWidgets import QApplication, QMainWindow, QWidget, QStackedLayout
 from PyQt6.QtCore import Qt, QTimer
 from PyQt6.QtGui import QIcon
 from .utility.qtMessageHandler import installQtMessageHandler
 from .utility.filter.SFXFilter import SFXFilter
 from .utility.ui.qssProcessor import applyGlobalStyles
-from .utility.data.projectNameHandler import getProjectName, getProjectNameLower, getProjectDir
+from .utility.data.projectNameHandler import getProjectNameLower, getProjectDir
 from .utility.ui.resolutionHandler import getResolution, centerWindow, lockWindowSize
 from .utility.video.videoManager import VideoManager
-from .gui.gameWidget import GameWidget
+from .utility.io.controllerManager import controller_manager
+from .utility.ui.controllerNavigation import handle_menu_button
 from .gui.mainMenu import createMainMenu
-from .gui.lobbyMenu import createLobbyMenu
+from .network.lobbyManager import lobby_manager
 import asyncio
 import os
 import sys
 import qasync
 import nest_asyncio
-from functools import partial
 nest_asyncio.apply()
 
 
@@ -38,6 +38,9 @@ def gameExec():
     loop = qasync.QEventLoop(app)
     asyncio.set_event_loop(loop)
 
+    # Gamepad support (no-op if SDL is unavailable)
+    controller_manager.start()
+
     class MainWindow(QMainWindow):
         def __init__(self):
             super().__init__()
@@ -45,7 +48,6 @@ def gameExec():
             self.setWindowTitle(self.name)
 
             icon_path = os.path.join(getProjectDir(),"assets", f"{getProjectNameLower()}.ico")
-            print(icon_path)
             self.setWindowIcon(QIcon(icon_path))
 
             # Central container
@@ -89,7 +91,7 @@ def gameExec():
         def navigate(self, factory, *, key=None, parent=None, background=None):
             if key is None:
                 key = getattr(factory, "__name__", None) or f"menu_{id(factory)}"
-            
+
             if key not in self.menu_widgets:
                 # Create new menu if not cached
                 widget = factory(
@@ -122,12 +124,25 @@ def gameExec():
                     self.hide()
 
                     # Step 2: showNormal and center after decorations are applied
-                    QTimer.singleShot(0, lambda: self._kde_restore_and_center())
+                    QTimer.singleShot(0, self._kde_restore_and_center)
                     return
 
                 # Normal unmaximize case
                 if new == Qt.WindowState.WindowNoState:
                     QTimer.singleShot(0, lambda: centerWindow(self))
+
+        def on_controller_button(self, name):
+            game = getattr(self, "game_widget", None)
+            in_game = game is not None and game.isVisible() and not game.is_paused
+
+            if in_game:
+                # Movement/jump/run are read every tick in GameWidget.controller_keys()
+                if name == "start":
+                    game.pause_game()
+                return
+
+            if self.menu_container.isVisible():
+                handle_menu_button(self.menu_layout.currentWidget(), name)
 
         def _kde_restore_and_center(self):
             self.showNormal()
@@ -151,23 +166,18 @@ def gameExec():
 
             self.menu_container.raise_()
 
-        def start_game_from_lobby(self):
-            game = GameWidget(
-                parent=self.central_container,
-                on_exit=self.return_to_menu
-            )
+        def start_game_from_lobby(self, seed=None):
+            # Start through the main menu so pausing returns to it with a "resume" option
+            self.navigate(createMainMenu, parent=self, background=self.background_source)
+            self.menu_widgets[createMainMenu.__name__].start_multiplayer_game(seed)
 
-            self.menu_container.hide()
-            self.game_widget = game
-
-            game.setGeometry(self.central_container.rect())
-            game.show()
-            game.setFocus()
-            
     async def setup() -> MainWindow:
         res = await getResolution()
-    
+
         main_window = MainWindow()
+        controller_manager.buttonPressed.connect(main_window.on_controller_button)
+        # Host pressed Start (or the host's start message arrived on the guest)
+        lobby_manager.on_start = main_window.start_game_from_lobby
 
         if res.lower() == "fullscreen":
             main_window.showFullScreen()
@@ -179,16 +189,21 @@ def gameExec():
             except ValueError:
                 x, y = 800, 600
             lockWindowSize(main_window, x, y)
-            main_window.show()    
+            main_window.show()
             QTimer.singleShot(0, lambda: centerWindow(main_window))
 
-        main_window.navigate(createMainMenu, key="MainMenu", parent=main_window, background=main_window.background_source)
+        main_window.navigate(createMainMenu, parent=main_window, background=main_window.background_source)
         return main_window
-    
-    main_window = loop.run_until_complete(setup())
 
-    with loop:
-        loop.run_forever()
+    # Keep a reference to the window for the lifetime of the event loop
+    _main_window = loop.run_until_complete(setup())
+
+    # Note: don't hook cleanup to app.aboutToQuit - qasync emits it after run_until_complete too
+    try:
+        with loop:
+            loop.run_forever()
+    finally:
+        controller_manager.stop()
 
 if __name__ == "__main__":
     try:

@@ -10,7 +10,7 @@ DEFAULT_BINDINGS: dict[str, str] = {
 }
 
 
-def _normalize_hotkey_name(value) -> str:
+def _normalize_hotkey_name(value) -> str:  # pylint: disable=too-many-return-statements
     if value is None:
         return ""
 

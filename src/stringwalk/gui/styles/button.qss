@@ -65,11 +65,11 @@ QPushButton[variant="sound"] {
 }
 
 QPushButton[variant="mute"] {
-    background-image: url("src/stringwalk/assets/icons/mute.svg");
+    background-image: url("@ASSETS@/icons/mute.svg");
 }
 
 QPushButton[variant="sound"] {
-    background-image: url("src/stringwalk/assets/icons/sound.svg");
+    background-image: url("@ASSETS@/icons/sound.svg");
 }
 
 QPushButton[variant="mute"]:hover,
@@ -112,4 +112,50 @@ QComboBox::down-arrow {
     image: url(:/qt-project.org/styles/commonstyle/images/arrow-down-16.png);
     width: 16px;
     height: 16px;
+}
+
+/* Keyboard / controller selection highlight */
+QPushButton:focus,
+QComboBox:focus,
+QPushButton[variant="setting"]:focus,
+QComboBox[variant="setting"]:focus,
+QPushButton[variant="mute"]:focus,
+QPushButton[variant="sound"]:focus {
+    border: 3px solid #ffffff;
+    outline: none;  /* hide Qt's own focus rectangle around the margin */
+}
+
+/* ---- Lobby ---- */
+QLabel[variant="lobbyTitle"] {
+    color: white;
+    font-size: 26px;
+    font-weight: bold;
+    background-color: rgba(17, 21, 28, 190);
+    border-radius: 10px;
+}
+
+QLabel[variant="lobbyInfo"] {
+    color: white;
+    font-size: 15px;
+    background-color: rgba(17, 21, 28, 210);
+    border-radius: 10px;
+    padding: 10px 14px;
+}
+
+QLineEdit[variant="lobby"] {
+    color: white;
+    font-size: 16px;
+    background-color: rgba(17, 21, 28, 210);
+    border: 2px solid #c0392b;
+    border-radius: 10px;
+    padding: 4px 12px;
+}
+
+QLineEdit[variant="lobby"]:focus {
+    border: 2px solid #ffffff;
+}
+
+QLineEdit[variant="lobby"]:read-only {
+    color: #bdc3c7;
+    border: 2px solid #7f8c8d;
 }

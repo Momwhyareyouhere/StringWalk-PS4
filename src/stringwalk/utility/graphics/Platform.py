@@ -1,6 +1,4 @@
-from PyQt6.QtCore import Qt
-from PyQt6.QtGui import QPainter, QColor, QPixmap
-from ..data.projectNameHandler import getProjectDir
+from PyQt6.QtGui import QColor
 
 
 class Platform:
@@ -13,12 +11,6 @@ class Platform:
         self.color = QColor(color) if isinstance(color, str) else color
         self.game_widget = game_widget
         self.properties = properties
-        
-        project_dir = getProjectDir()
-        image_path = f"{project_dir}/assets/sprites/{tile_id}.png"
-
-        if self.tile_id == "sky":
-            return
 
     def update(self, painter):
         painter.fillRect(
@@ -32,7 +24,7 @@ class Platform:
     def collide_x(self, entity):
         if not self.properties.get("solid", False):
             return False
-        
+
         if entity.y + entity.height <= self.y or entity.y >= self.y + self.height:
             return False
 
@@ -57,7 +49,7 @@ class Platform:
         if entity.velocity_y <= 0:
             return False
 
-        if entity.previous_y + entity.height <= self.y and entity.y + entity.height >= self.y:
+        if entity.previous_y + entity.height <= self.y <= entity.y + entity.height:
             entity.y = self.y - entity.height
             entity.velocity_y = 0
             entity.is_on_ground = True

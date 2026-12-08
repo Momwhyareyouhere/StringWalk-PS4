@@ -20,5 +20,37 @@
     "fullscreen": "Fullscreen",
     "maximized": "Maximized",
 
-    "latency": "Latency"
+    "latency": "Latency",
+
+    "quit_to_menu": "Quit to Menu",
+    "start_multiplayer": "Start Multiplayer",
+    "sound": "Sound",
+    "lobby_title": "Lobby",
+    "lobby_ip": "Host IP, e.g.",
+    "create_lobby": "Create Lobby",
+    "join_lobby": "Join Lobby",
+    "player_one": "Player 1",
+    "player_two_waiting": "Waiting for players to join...",
+    "username": "Your name",
+
+    "default_player_name": "Player",
+    "lobby_players": "Players {count}/{max}:",
+    "lobby_tag_host": "host",
+    "lobby_tag_you": "you",
+    "lobby_hint": "Enter your name, then create a lobby or type the host's IP and join.",
+    "status_no_lobby": "No active lobby.",
+    "status_lobby_open": "Lobby open at {address}",
+    "status_connected": "Connected. Waiting for the host to start...",
+    "status_game_running": "Game running.",
+    "status_player_left": "{name} left.",
+    "status_player_joined": "{name} joined. {count}/{max} players - press Start!",
+    "status_host_closed": "Host closed the lobby.",
+    "status_lobby_full": "Lobby is full.",
+    "status_connecting": "Connecting to {host}...",
+    "error_create_failed": "Could not create lobby: {reason}",
+    "error_enter_ip": "Enter the host's IP address to join (port {port}).",
+    "error_join_refused": "Could not join {host}: no lobby is open there.",
+    "error_join_timeout": "Could not join {host}: no answer (check the IP and firewall).",
+    "error_join_failed": "Could not join {host}: {reason}",
+    "hotkey_press_key": "press a key"
 }

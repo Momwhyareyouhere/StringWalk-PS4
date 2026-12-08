@@ -17,5 +17,8 @@
         "pause": "Pause",
 
     "fullscreen": "Fuwwscween",
-    "maximized": "Maximized"
+    "maximized": "Maximized",
+
+    "quit_to_menu": "Back to Menyu",
+    "username": "Youw name"
 }

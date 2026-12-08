@@ -20,5 +20,37 @@
     "fullscreen": "Vollbild",
     "maximized": "Maximiert",
 
-    "latency": "Latenz"
+    "latency": "Latenz",
+
+    "quit_to_menu": "Zum Hauptmenü",
+    "username": "Dein Name",
+
+    "start_multiplayer": "Mehrspieler starten",
+    "sound": "Ton",
+    "lobby_title": "Lobby",
+    "lobby_ip": "Host-IP, z. B.",
+    "create_lobby": "Lobby erstellen",
+    "join_lobby": "Lobby beitreten",
+    "player_one": "Spieler 1",
+    "player_two_waiting": "Warte auf weitere Spieler...",
+    "default_player_name": "Spieler",
+    "lobby_players": "Spieler {count}/{max}:",
+    "lobby_tag_host": "Host",
+    "lobby_tag_you": "du",
+    "lobby_hint": "Gib deinen Namen ein und erstelle dann eine Lobby oder gib die IP des Hosts ein und tritt bei.",
+    "status_no_lobby": "Keine aktive Lobby.",
+    "status_lobby_open": "Lobby offen unter {address}",
+    "status_connected": "Verbunden. Warte, bis der Host das Spiel startet...",
+    "status_game_running": "Spiel läuft.",
+    "status_player_left": "{name} hat die Lobby verlassen.",
+    "status_player_joined": "{name} ist beigetreten. {count}/{max} Spieler – drück auf „Start“!",
+    "status_host_closed": "Der Host hat die Lobby geschlossen.",
+    "status_lobby_full": "Die Lobby ist voll.",
+    "status_connecting": "Verbinde mit {host}...",
+    "error_create_failed": "Lobby konnte nicht erstellt werden: {reason}",
+    "error_enter_ip": "Gib die IP-Adresse des Hosts ein, um beizutreten (Port {port}).",
+    "error_join_refused": "Beitritt zu {host} fehlgeschlagen: Dort ist keine Lobby offen.",
+    "error_join_timeout": "Beitritt zu {host} fehlgeschlagen: keine Antwort (IP-Adresse und Firewall prüfen).",
+    "error_join_failed": "Beitritt zu {host} fehlgeschlagen: {reason}",
+    "hotkey_press_key": "Taste drücken"
 }

@@ -2,14 +2,13 @@ from PyQt6.QtCore import Qt
 from PyQt6.QtWidgets import QLabel
 from ..configHandler import readConfigItem, writeConfigItem
 from ..data.textHandler import getText
-from dataclasses import dataclass, field
 import asyncio
 
 
 class Overlay:
     def __init__(self, game_widget):
         self.game_widget = game_widget
-        
+
         self.labels = {}
         self.values = {}
 
@@ -21,8 +20,8 @@ class Overlay:
 
         index = len(self.labels)
         label.move(10, 10 + index * 20)
-        
-        asyncio.create_task(self._load_translations())
+
+        asyncio.create_task(self.load_translations())
 
         label.show()
 
@@ -37,16 +36,16 @@ class Overlay:
             else:
                 self.labels[key].setText(f"{prefix}: {value}")
 
-    async def _load_translations(self):
-        for key in self.labels.keys():
+    async def load_translations(self):
+        for key in self.labels:
             self.display[key] = await getText(key)
 
     @staticmethod
     async def is_enabled() -> bool:
         state = await readConfigItem("debug_mode", default=False)
-        
+
         if state is None:
             await writeConfigItem("debug_mode", False)
             return False
-        
+
         return state

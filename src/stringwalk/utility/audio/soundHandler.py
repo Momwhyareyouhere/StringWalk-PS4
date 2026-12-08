@@ -1,5 +1,4 @@
 from .audioManager import audio
-from PyQt6.QtMultimedia import QMediaPlayer
 
 
 def playSound(category: str, filename: str):
@@ -17,13 +16,12 @@ def playSound(category: str, filename: str):
 def stopSound():
     try:
         audio.stop_music()
-    except Exception:
-        return
+    except Exception as err:
+        print(f"Stop sound error: {err}")
 
 def toggleSound(category: str, filename: str):
     try:
-        state = audio.music_player.playbackState()
-        if state == QMediaPlayer.PlaybackState.PlayingState:
+        if audio.is_music_playing():
             audio.music_muted = True
             audio.stop_music()
         else:
@@ -40,6 +38,6 @@ def toggleSound(category: str, filename: str):
 
 def isSoundPlaying() -> bool:
     try:
-        return audio.music_player.playbackState() == QMediaPlayer.PlaybackState.PlayingState
+        return audio.is_music_playing()
     except Exception:
         return False

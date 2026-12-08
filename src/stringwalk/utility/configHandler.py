@@ -9,11 +9,11 @@ import asyncio
 
 config_lock = asyncio.Lock()
 
-def getConfigPath(self, config_file: str | None = "config.json") -> Path:
+def getConfigPath(config_file: str | None = "config.json") -> Path:
     """Path to the config."""
     if config_file is None:
         config_file = "config.json"
-    
+
     home = Path.home()
     name = getProjectName()
     if os.name == "nt":  # Windows
@@ -53,7 +53,7 @@ async def writeConfigItem(key: str, value: object, config_file: str | None = "co
 
 async def readConfigItem(key: str, default=None, config_file: str | None = "config.json", bootstrap: bool = True) -> object:
     BOOTSTRAP_ALLOWED = {"config.json"}
-    
+
     config_file_str = getConfigPath(config_file)
 
     should_bootstrap = bootstrap and config_file in BOOTSTRAP_ALLOWED

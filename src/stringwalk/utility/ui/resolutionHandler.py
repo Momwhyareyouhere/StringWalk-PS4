@@ -1,6 +1,6 @@
 from ..configHandler import readConfigItem
 from PyQt6.QtWidgets import QApplication
-import os
+import sys
 
 
 async def getResolution() -> str:
@@ -12,9 +12,9 @@ async def getResolution() -> str:
 
     if resolution is None:
         # Set a default resolution if the current resolution cannot be read
-        resolution = "640x480"
+        resolution = "800x600"
         result = resolution
-    elif resolution == "fullscreen" or resolution == "maximized":
+    elif resolution in ("fullscreen", "maximized"):
         result = await getResolutionMax()
     else:
         result = resolution
@@ -50,7 +50,7 @@ def centerWindow(window):
     """
     Center a top-level window on its screen (DPI-safe)
     """
-    if os.name != "nt" and os.name != "darwin":
+    if sys.platform.startswith("linux"):
         screen = window.screen() or QApplication.primaryScreen()
         screen_geo = screen.availableGeometry()  # logical pixels
         win_geo = window.frameGeometry()         # logical pixels

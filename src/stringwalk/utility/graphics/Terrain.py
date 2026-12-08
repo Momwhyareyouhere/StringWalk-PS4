@@ -1,7 +1,6 @@
 from PyQt6.QtCore import Qt
-from PyQt6.QtGui import QLinearGradient, QColor, QPixmap, QBrush
+from PyQt6.QtGui import QPixmap, QBrush
 from ..data.projectNameHandler import getProjectDir
-import math
 import random
 
 
@@ -9,14 +8,11 @@ SCALE = 1
 BASE_RENDER_DISTANCE = 2
 WORLD_HEIGHT = 20
 
-def get_terrain_height(x):
-    return WORLD_HEIGHT
-
 class Terrain:
     def __init__(self, player, game_widget):
         self.game_widget = game_widget
         self.player = player
-        
+
         self.chunks = {}
         self.column_heights = {}
         self.render_distance = BASE_RENDER_DISTANCE
@@ -53,14 +49,14 @@ class Terrain:
 
     def pos_to_chunk_pos(self, pos):
         return int(pos // self.base_chunk_size)
-    
+
     def chunk_rendered(self, chunk_x):
         if isinstance(chunk_x, list):
             return False
 
         player_chunk = self.pos_to_chunk_pos(self.player.x)
         return abs(chunk_x - player_chunk) <= self.render_distance
-    
+
     def update_chunks(self, painter):
         player_chunk = self.world_to_chunk(self.player.x)
 
@@ -85,7 +81,7 @@ class Terrain:
                         fill_height,
                         self.dirt_brush
                     )
-                
+
                 # Separate texture for the top tile (surface)
                 painter.drawPixmap(
                     int(screen_x),
@@ -115,9 +111,6 @@ class Terrain:
 
     def get_tile(self, world_x, world_y):
         return "dirt" if world_y >= self.get_surface_y(world_x) else "sky"
-
-    def store_seed(self, seed, chunk_x):
-        self.seed = seed
 
     def world_to_chunk(self, x):
         return int(x // self.chunk_world_width)
@@ -161,8 +154,7 @@ class Terrain:
         if entity_bottom >= surface_y:
             entity.y = surface_y - entity.height
 
-            if entity.velocity_y > 0:
-                entity.velocity_y = 0
+            entity.velocity_y = min(entity.velocity_y, 0)
 
             entity.is_on_ground = True
 

@@ -1,3 +1,4 @@
+from PyQt6.QtCore import Qt, QTimer
 from PyQt6.QtWidgets import QVBoxLayout, QWidget, QSizePolicy, QPushButton
 
 # Default button sizes for consistency
@@ -32,7 +33,11 @@ def addMenuWidget(layout, widget: QWidget):
     Works for buttons, sliders, or any QWidget.
     """
     widget.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Expanding)
-    
+
+    # Buttons are focused by Tab / controller only, so a mouse click doesn't leave a highlight
+    if isinstance(widget, QPushButton):
+        widget.setFocusPolicy(Qt.FocusPolicy.TabFocus)
+
     # Force min/max/fixed size for consistent thickness
     widget.setMinimumSize(DEFAULT_BUTTON_WIDTH, DEFAULT_BUTTON_HEIGHT)
     widget.setMaximumSize(DEFAULT_BUTTON_WIDTH, DEFAULT_BUTTON_HEIGHT)
@@ -94,6 +99,11 @@ def finalizeMenuLayout(widget):
     if layout:
         layout.activate()
     widget.updateGeometry()
+
+    # Rebuilt buttons replace any focused one: let a controller user keep navigating.
+    # Deferred: Qt shows widgets added to a visible layout via a queued call.
+    from .controllerNavigation import autofocus
+    QTimer.singleShot(0, lambda: autofocus(widget))
 
 
 def clear_layout(layout):

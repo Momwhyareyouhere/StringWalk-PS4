@@ -1,7 +1,6 @@
 from PyQt6.QtWidgets import QPushButton, QWidget
-from ..utility.ui.asyncWidget import AsyncWidget
 from .backgroundWidget import BackgroundWidget
-from ..utility.ui.menuHandler import makeMenuLayout, addMenuWidget, finalizeMenuLayout
+from ..utility.ui.menuHandler import makeMenuLayout, addMenuWidget, finalizeMenuLayout, clear_layout
 from ..utility.ui.menuRefresh import register_menu
 from ..utility.data.textHandler import getText
 from ..utility.data.projectNameHandler import getProjectNameLower
@@ -98,9 +97,16 @@ def createSettingsMenu(navigate, parent=None, background=None) -> QWidget:
                 ),
             ]
 
+            clear_layout(self.layout_ref)
+
             for text, action in items:
                 btn = QPushButton(text)
                 btn.clicked.connect(action)
                 addMenuWidget(self.layout_ref, btn)
+
+            self.back_button = btn  # last entry is "Back"
+
+            self.layout_ref.addStretch()
+            finalizeMenuLayout(self)
 
     return SettingsMenu(navigate, parent=parent, background=background)

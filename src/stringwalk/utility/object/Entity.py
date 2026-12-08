@@ -1,9 +1,8 @@
 from ..graphics.Image import is_frame_empty
 from PyQt6.QtGui import QMovie, QPixmap
-from dataclasses import dataclass
 
 
-class Entity:
+class Entity:  # pylint: disable=too-many-branches
     def __init__(
         self,
         x,
@@ -18,7 +17,7 @@ class Entity:
         frame_speed=0.1,
         game_widget=None,
         data=None,
-        type=None
+        type=None  # pylint: disable=redefined-builtin
     ):
         self.x = x
         self.y = y
@@ -101,17 +100,20 @@ class Entity:
                 # Standard size for spritesheet frames
                 x_size = 16
                 y_size = 16
-                
+
                 s_width = self.image.width()
                 s_height = self.image.height()
 
                 x_frames = s_width // x_size
                 y_frames = s_height // y_size
- 
-                for y in range(x_frames):
-                    for x in range(y_frames):
-                        frame = self.image.copy(x * x_size, y * y_size, x_size, y_size)
-                        if not frame.isNull() and not is_frame_empty(self.image, x * x_size, y * y_size, x_size, y_size):
+
+                sheet_image = self.image.toImage()
+
+                for row in range(y_frames):
+                    for col in range(x_frames):
+                        frame_x, frame_y = col * x_size, row * y_size
+                        frame = self.image.copy(frame_x, frame_y, x_size, y_size)
+                        if not frame.isNull() and not is_frame_empty(sheet_image, frame_x, frame_y, x_size, y_size):
                             self.frames.append(frame)
 
                 i_frames = data.get("frames", None)
@@ -120,8 +122,7 @@ class Entity:
                     # Filter frames based on i_frames indices
                     self.frames = [self.frames[i] for i in i_frames if 0 <= i < len(self.frames)]
 
-                print(len(self.frames), "frames in spritesheet")
-                print(self.frames)
+                self.current_frame = self.frames[0] if self.frames else self.image
             else:
                 self.current_frame = self.image
 
@@ -129,7 +130,7 @@ class Entity:
     # Animation update
     # ---------------------------
     def update_animation(self, dt):
-        if self.animation_type == "frames" or self.animation_type == "spritesheet":
+        if self.animation_type in ("frames", "spritesheet"):
             if not self.frames:
                 return
 
@@ -151,7 +152,7 @@ class Entity:
     def update(self, painter):
         if self.animated and self.movie:
             pixmap = self.movie.currentPixmap()
-        elif self.animation_type == "frames" or self.animation_type == "spritesheet":
+        elif self.animation_type in ("frames", "spritesheet"):
             pixmap = self.current_frame
         else:
             pixmap = self.image

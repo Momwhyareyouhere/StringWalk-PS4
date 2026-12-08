@@ -9,5 +9,6 @@ def register_menu(menu):
 def refresh_all_menus():
     """Tell every registered menu to reload texts."""
     for menu in list(_registered_menus):
-        if hasattr(menu, "_reload_texts"):
-            menu._reload_texts()
+        reload_texts = getattr(menu, "_reload_texts", None)
+        if callable(reload_texts):
+            reload_texts()

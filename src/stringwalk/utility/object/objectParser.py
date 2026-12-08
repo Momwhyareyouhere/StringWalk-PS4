@@ -13,11 +13,11 @@ class ObjectParser:
         path = self.base_dir / "entity"
 
         return self.return_objects(path, extension)
-    
+
     def return_objects(self, path, extension=None):
         if not path.is_dir():
             raise ValueError(f"{path} is not a valid directory")
-    
+
         return {
             f.stem: json.loads(f.read_text(encoding="utf-8" if f.suffix == ".json" else None))
             for f in path.iterdir()
